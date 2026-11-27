@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTC-ClusterLab — Bitcoin Transaction Traffic k-Means Assignment Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">₿</div>
+        <div>
+          <h1>BTC-ClusterLab</h1>
+          <p class="subtitle">K-Means Clustering of Bitcoin Transaction Traffic Patterns for Monitoring &amp; Analysis</p>
+        </div>
+      </div>
+      <div class="status-strip">
+        <div class="status-pill" id="pill-dataset">
+          <span class="dot dot-amber"></span>
+          <span id="status-dataset-text">Synthetic Elliptic-Schema</span>
+        </div>
+        <div class="status-pill" id="pill-nodes">
+          <span class="label">Nodes:</span>
+          <strong id="status-nodes-count">—</strong>
+        </div>
+        <div class="status-pill" id="pill-edges">
+          <span class="label">Edges:</span>
+          <strong id="status-edges-count">—</strong>
+        </div>
+        <div class="status-pill" id="pill-k">
+          <span class="label">K:</span>
+          <strong id="status-k-val">—</strong>
+        </div>
+        <div class="status-pill badge-lock" id="pill-label-gate" title="Class labels (licit/illicit/unknown) are strictly excluded from scaling, K selection, and k-Means fitting.">
+          <span id="status-label-gate">LABELS ISOLATED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Assignment Objective Quick-Status Banner -->
+    <section class="objectives-banner" aria-label="Assignment Objectives Overview">
+      <button class="obj-card" data-jump-step="2">
+        <div class="obj-badge">Objective 1</div>
+        <div class="obj-title">Engineer Frequency, Value &amp; Topology Features</div>
+        <div class="obj-metric" id="banner-obj1">—</div>
+      </button>
+      <button class="obj-card" data-jump-step="3">
+        <div class="obj-badge">Objective 2</div>
+        <div class="obj-title">Segment Traffic with Unsupervised k-Means</div>
+        <div class="obj-metric" id="banner-obj2">—</div>
+      </button>
+      <button class="obj-card" data-jump-step="4">
+        <div class="obj-badge">Objective 3</div>
+        <div class="obj-title">Validate vs Illicit / Licit Case Studies (Eval Only)</div>
+        <div class="obj-metric" id="banner-obj3">—</div>
+      </button>
+    </section>
+
+    <!-- Pipeline Stepper Navigation -->
+    <nav class="workflow-nav" aria-label="Analysis Pipeline Steps">
+      <button class="step-tab active" data-step="1">
+        <span class="step-num">01</span>
+        <span class="step-meta">
+          <strong>Data &amp; Quick Setup</strong>
+          <small>Presets, Elliptic CSVs &amp; Temporal Split</small>
+        </span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-tab" data-step="2">
+        <span class="step-num">02</span>
+        <span class="step-meta">
+          <strong>Obj 1: Feature Engineering</strong>
+          <small>Frequency, Value, Topology &amp; Histograms</small>
+        </span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-tab" data-step="3">
+        <span class="step-num">03</span>
+        <span class="step-meta">
+          <strong>Obj 2: k-Means Clustering</strong>
+          <small>Optimal K, PCA Map &amp; Cluster Profiles</small>
+        </span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-tab" data-step="4">
+        <span class="step-num">04</span>
+        <span class="step-meta">
+          <strong>Obj 3: Case-Study Validation</strong>
+          <small>Guided Cases, Enrichment &amp; Flow Graph</small>
+        </span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-tab" data-step="5">
+        <span class="step-num">05</span>
+        <span class="step-meta">
+          <strong>Assignment Report &amp; Export</strong>
+          <small>Print / PDF Summary, CSV &amp; JSON</small>
+        </span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- STEP 1: DATA & QUICK SETUP -->
+      <section class="step-panel active" id="panel-1">
+        <div class="panel-header">
+          <div>
+            <h2>1. Data Setup &amp; Experiment Presets</h2>
+            <p class="panel-desc">Ready out-of-the-box with Elliptic-schema Bitcoin traffic, or upload the real Kaggle Elliptic CSV files. Choose a one-click preset below to run the entire pipeline.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-run-pipeline">Run &amp; Go to Clusters →</button>
+          </div>
+        </div>
+
+        <!-- One-Click Assignment Presets -->
+        <div class="card">
+          <div class="card-header">
+            <h3>One-Click Assignment Presets</h3>
+            <span class="tag tag-info">Instant Setup</span>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" id="preset-temporal">
+              <strong>Standard Temporal Holdout</strong>
+              <small>2,400 tx • Fit t=1..34, Holdout t=35..49 • log(1+x) + Z-score + Causal Graph</small>
+            </button>
+            <button class="preset-btn" id="preset-full">
+              <strong>Full-Window Exploratory</strong>
+              <small>3,200 tx • Fit all steps t=1..49 • All 3 feature families</small>
+            </button>
+            <button class="preset-btn" id="preset-fast">
+              <strong>Fast Demo Mode</strong>
+              <small>1,200 tx • Quick K-sweep &amp; PCA inspection for live presentation</small>
+            </button>
+            <button class="preset-btn" id="btn-download-sample-csvs">
+              <strong>Download Sample Elliptic CSVs</strong>
+              <small>Generates 3 aligned CSV files (features, classes, edgelist) to test CSV upload</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Data Source -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Data Source Selection</h3>
+              <span class="tag tag-info">Elliptic Schema Compatible</span>
+            </div>
+            <div class="mode-switch">
+              <button class="mode-btn active" id="mode-synthetic" data-mode="synthetic">Built-in Benchmark Simulation</button>
+              <button class="mode-btn" id="mode-csv" data-mode="csv">Upload Elliptic CSV Files</button>
+            </div>
+
+            <div id="synthetic-controls" class="control-group">
+              <div class="alert alert-info">
+                <strong>Reproducibility Note (Section V):</strong> Generates realistic Bitcoin transaction traffic matching the Elliptic schema (49 time steps, directed payment-flow edges, ~9.8% labelled illicit baseline, and ~77% unknown pool). Switch to <em>Upload Elliptic CSV Files</em> to run on the downloaded dataset.
+              </div>
+              <div class="form-row">
+                <label for="sim-node-count">Simulated Transaction Nodes</label>
+                <div class="range-wrap">
+                  <input type="range" id="sim-node-count" min="800" max="5000" step="200" value="2400" />
+                  <span class="range-val" id="sim-node-count-val">2,400</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="sim-seed">Random Seed (Reproducibility)</label>
+                <input type="number" id="sim-seed" value="42" min="1" max="99999" />
+              </div>
+              <button class="btn btn-secondary" id="btn-regenerate-sim">Regenerate Synthetic Traffic</button>
+            </div>
+
+            <div id="csv-controls" class="control-group hidden">
+              <div class="alert alert-warn">
+                Upload the 3 aligned Elliptic files: <code>elliptic_txs_features.csv</code>, <code>elliptic_txs_classes.csv</code>, and <code>elliptic_txs_edgelist.csv</code>. You can also test with the <em>Download Sample Elliptic CSVs</em> button above.
+              </div>
+              <div class="file-inputs">
+                <label class="file-drop">
+                  <span>1. Features CSV (<code>elliptic_txs_features.csv</code>)</span>
+                  <input type="file" id="file-features" accept=".csv" />
+                  <small id="file-features-status">Not selected</small>
+                </label>
+                <label class="file-drop">
+                  <span>2. Classes CSV (<code>elliptic_txs_classes.csv</code>)</span>
+                  <input type="file" id="file-classes" accept=".csv" />
+                  <small id="file-classes-status">Not selected</small>
+                </label>
+                <label class="file-drop">
+                  <span>3. Edge List CSV (<code>elliptic_txs_edgelist.csv</code>)</span>
+                  <input type="file" id="file-edges" accept=".csv" />
+                  <small id="file-edges-status">Not selected</small>
+                </label>
+              </div>
+              <div class="form-row">
+                <label for="csv-max-nodes">Max Nodes to Load in Browser (0 = All)</label>
+                <input type="number" id="csv-max-nodes" value="15000" min="1000" max="250000" step="1000" />
+              </div>
+              <button class="btn btn-primary" id="btn-load-csv" disabled>Parse &amp; Align CSV Files</button>
+            </div>
+          </div>
+
+          <!-- Right: Preprocessing & Temporal Protocol -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Preprocessing &amp; Temporal Holdout</h3>
+              <span class="tag tag-safe">No Label Leakage</span>
+            </div>
+
+            <div class="form-row">
+              <label for="split-timestep">Temporal Development Cutoff (Fit Time Steps: 1 .. T)</label>
+              <div class="range-wrap">
+                <input type="range" id="split-timestep" min="20" max="49" step="1" value="34" />
+                <span class="range-val" id="split-timestep-val">1..34 (Holdout: 35..49)</span>
+              </div>
+              <small class="help-text">Scaler parameters (μ, σ) and k-Means centroids are fitted ONLY on development steps (1..T) and applied unchanged to holdout steps (T+1..49).</small>
+            </div>
+
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-log1p" checked />
+                <span>Apply <code>log(1 + x)</code> skew handling to non-negative frequency &amp; value fields</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-standardize" checked />
+                <span>Standardize features (z-score) using development-period statistics only</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-drop-zerovar" checked />
+                <span>Remove zero-variance / degenerate features automatically</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-exclude-time" checked />
+                <span>Exclude <code>time_step</code> from clustering distance (Section III.B)</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-causal-graph" checked />
+                <span>Enforce temporal causality on graph features (no future edges)</span>
+              </label>
+            </div>
+
+            <div class="metrics-grid compact" id="prep-summary-cards">
+              <div class="metric-box">
+                <span class="m-label">Aligned Transactions</span>
+                <strong class="m-val" id="stat-aligned-tx">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Valid Directed Edges</span>
+                <strong class="m-val" id="stat-valid-edges">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Dropped Nodes / Edges</span>
+                <strong class="m-val" id="stat-dropped">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Fit / Holdout Split</span>
+                <strong class="m-val" id="stat-split-ratio">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Dataset Overview &amp; Temporal Distribution (Time Steps 1–49)</h3>
+            <span class="tag">Development Fit vs Temporal Holdout</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-temporal-overview" height="210"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: OBJECTIVE 1 — FEATURE ENGINEERING -->
+      <section class="step-panel" id="panel-2">
+        <div class="panel-header">
+          <div>
+            <h2>2. Objective 1 — Engineer Frequency, Value &amp; Topology Features</h2>
+            <p class="panel-desc">Toggle feature families to test their impact, inspect raw vs. log-transformed distributions, and review computed per-transaction feature vectors.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-recompute-clustering">Apply Features &amp; View Clusters →</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card family-card">
+            <div class="card-header">
+              <h3>⚡ Frequency Features</h3>
+              <label class="switch">
+                <input type="checkbox" id="fam-freq" checked />
+                <span>Include</span>
+              </label>
+            </div>
+            <p class="fam-desc">Measures transaction activity intensity and local flow participation.</p>
+            <ul class="feature-list" id="list-freq-features"></ul>
+          </div>
+
+          <div class="card family-card">
+            <div class="card-header">
+              <h3>💰 Value Features</h3>
+              <label class="switch">
+                <input type="checkbox" id="fam-val" checked />
+                <span>Include</span>
+              </label>
+            </div>
+            <p class="fam-desc">Summarizes transfer scale, value proxies, fee ratios, and dispersion.</p>
+            <ul class="feature-list" id="list-val-features"></ul>
+          </div>
+
+          <div class="card family-card">
+            <div class="card-header">
+              <h3>🕸️ Network Topology Features</h3>
+              <label class="switch">
+                <input type="checkbox" id="fam-topo" checked />
+                <span>Include</span>
+              </label>
+            </div>
+            <p class="fam-desc">Captures directed graph position, degree balance, clustering, and centrality.</p>
+            <ul class="feature-list" id="list-topo-features"></ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Interactive Feature Distribution Histogram -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Feature Distribution Explorer (Raw vs. Preprocessed)</h3>
+              <div class="card-tools">
+                <select id="hist-feature-select"></select>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-feature-hist" height="230"></canvas>
+            </div>
+            <small class="help-text">Shows how <code>log(1 + x)</code> and standardization reduce heavy right-skew in Bitcoin traffic before Euclidean k-Means clustering.</small>
+          </div>
+
+          <!-- Sample Engineered Transactions -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Sample Engineered Feature Vectors</h3>
+              <span class="tag">Live Computed Values</span>
+            </div>
+            <div class="table-scroll" style="max-height: 265px;">
+              <table class="data-table" id="table-sample-features">
+                <thead>
+                  <tr>
+                    <th>Tx ID</th>
+                    <th>Step</th>
+                    <th>In/Out Deg</th>
+                    <th>Inputs/Outputs</th>
+                    <th>Value Proxy</th>
+                    <th>Dispersion</th>
+                    <th>PageRank</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Engineered Feature Summary Statistics (Fit Period)</h3>
+            <span class="tag" id="active-feature-count">— active features</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="table-feature-stats">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Family</th>
+                  <th>Raw Mean</th>
+                  <th>Raw Std</th>
+                  <th>Raw Min</th>
+                  <th>Raw Max</th>
+                  <th>Skew (log1p)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: OBJECTIVE 2 — k-MEANS & INTERNAL VALIDATION -->
+      <section class="step-panel" id="panel-3">
+        <div class="panel-header">
+          <div>
+            <h2>3. Objective 2 — k-Means Segmentation &amp; Internal Validation</h2>
+            <p class="panel-desc">Choose the number of clusters <code>K</code> using label-free internal metrics (Elbow Inertia, Silhouette, Davies–Bouldin) and inspect behavioral cluster profiles.</p>
+          </div>
+          <div class="header-actions controls-inline">
+            <label class="inline-ctrl">
+              <span>K:</span>
+              <input type="range" id="slider-k" min="2" max="10" value="5" style="width:95px;accent-color:#f59e0b;" />
+              <input type="number" id="input-k" min="2" max="10" value="5" />
+            </label>
+            <label class="inline-ctrl">
+              <span>Restarts:</span>
+              <input type="number" id="input-ninit" min="1" max="15" value="5" />
+            </label>
+            <button class="btn btn-secondary" id="btn-use-optimal-k">Use Optimal K</button>
+            <button class="btn btn-primary" id="btn-fit-kmeans">Fit k-Means</button>
+          </div>
+        </div>
+
+        <!-- Internal Validation KPIs -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="m-label">Selected K</span>
+            <strong class="m-val" id="kpi-k">—</strong>
+            <small class="m-sub" id="kpi-k-rec">Recommended by Silhouette</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Inertia (WCSS, Fit)</span>
+            <strong class="m-val" id="kpi-inertia">—</strong>
+            <small class="m-sub">Lower = tighter clusters</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Silhouette Score</span>
+            <strong class="m-val" id="kpi-silhouette">—</strong>
+            <small class="m-sub">Higher [-1, 1] = better separation</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Davies–Bouldin Index</span>
+            <strong class="m-val" id="kpi-dbi">—</strong>
+            <small class="m-sub">Lower = better compactness/sep</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">PCA Var Explained</span>
+            <strong class="m-val" id="kpi-pca-var">—</strong>
+            <small class="m-sub">PC1 + PC2 (visual only)</small>
+          </div>
+        </div>
+
+        <!-- Easy-to-read Behavioral Cluster Cards -->
+        <div class="cluster-cards-grid" id="cluster-cards-grid"></div>
+
+        <div class="grid-2">
+          <!-- Elbow & Silhouette Sweep -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Internal Validation Sweep (K = 2..10)</h3>
+              <span class="tag tag-safe">Unlabelled</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-validation-sweep" height="250"></canvas>
+            </div>
+            <div class="table-scroll compact-table">
+              <table class="data-table" id="table-k-sweep">
+                <thead>
+                  <tr>
+                    <th>K</th>
+                    <th>Inertia (WCSS)</th>
+                    <th>Silhouette</th>
+                    <th>Davies–Bouldin</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2D PCA Projection -->
+          <div class="card">
+            <div class="card-header">
+              <h3>2D PCA Behavioral Cluster Map</h3>
+              <div class="card-tools">
+                <select id="pca-subset-filter">
+                  <option value="all">All (Fit + Holdout)</option>
+                  <option value="fit">Fit Period Only</option>
+                  <option value="holdout">Holdout Only</option>
+                </select>
+                <button class="btn btn-xs" id="btn-reset-pca-zoom">Reset View</button>
+              </div>
+            </div>
+            <div class="canvas-wrap interactive-canvas">
+              <canvas id="canvas-pca-scatter" height="330"></canvas>
+              <div class="canvas-tooltip hidden" id="pca-tooltip"></div>
+            </div>
+            <div class="legend-bar" id="pca-legend"></div>
+            <small class="help-text">Scroll to zoom, drag to pan, click any transaction dot to inspect it in Objective 3.</small>
+          </div>
+        </div>
+
+        <!-- Cluster Feature Profiles -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Cluster Behavioral Profiles (Standardized Centroid Means)</h3>
+            <span class="tag">Centroid Interpretation</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-cluster-profiles" height="250"></canvas>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="table-cluster-profiles">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: OBJECTIVE 3 — POST-HOC CASE-STUDY VALIDATION -->
+      <section class="step-panel" id="panel-4">
+        <div class="panel-header">
+          <div>
+            <h2>4. Objective 3 — Post-Clustering Case-Study Validation</h2>
+            <p class="panel-desc">Known <code>licit</code> and <code>illicit</code> labels are joined strictly <strong>after</strong> clustering. Explore guided case studies or inspect any transaction's payment-flow subgraph.</p>
+          </div>
+          <div class="header-actions">
+            <span class="tag tag-warn">Evaluation Only — Labels Excluded from Clustering</span>
+          </div>
+        </div>
+
+        <div class="alert alert-warn">
+          <strong>Analytical Integrity Guardrail:</strong> High illicit enrichment in a cluster is an exploratory signal for analyst triage, <em>not</em> proof of criminal activity. <code>Unknown</code> transactions remain unlabelled and are never counted as legitimate.
+        </div>
+
+        <!-- Post-hoc KPIs -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="m-label">Labelled Illicit Baseline</span>
+            <strong class="m-val" id="posthoc-baseline">—</strong>
+            <small class="m-sub">Illicit / (Illicit + Licit)</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Adjusted Rand Index (ARI)</span>
+            <strong class="m-val" id="posthoc-ari">—</strong>
+            <small class="m-sub">Labelled subset agreement</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Normalized Mutual Info (NMI)</span>
+            <strong class="m-val" id="posthoc-nmi">—</strong>
+            <small class="m-sub">Labelled subset mutual info</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Peak Illicit Enrichment</span>
+            <strong class="m-val" id="posthoc-peak-enrich">—</strong>
+            <small class="m-sub" id="posthoc-peak-cluster">Cluster vs baseline</small>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Unknown Pool Share</span>
+            <strong class="m-val" id="posthoc-unknown-share">—</strong>
+            <small class="m-sub">Remains unlabelled</small>
+          </div>
+        </div>
+
+        <!-- Guided Case Studies Strip -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Guided Case Studies (One-Click Inspection)</h3>
+            <span class="tag tag-info">Representative Transactions</span>
+          </div>
+          <div class="preset-grid" id="guided-case-studies"></div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Contingency Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Cluster × Class Contingency Table</h3>
+              <span class="tag">Post-Hoc Composition</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="table-contingency">
+                <thead>
+                  <tr>
+                    <th>Cluster</th>
+                    <th>Behavioral Profile</th>
+                    <th>Total</th>
+                    <th>Licit</th>
+                    <th>Illicit</th>
+                    <th>Unknown</th>
+                    <th>Illicit %</th>
+                    <th>Enrichment</th>
+                    <th>Illicit Coverage</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Enrichment Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Illicit Share vs Baseline (Fit vs Holdout)</h3>
+              <span class="tag">Temporal Stability</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-enrichment-chart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Case-Study Explorer + Directed Payment Subgraph -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Case-Study Transaction Explorer</h3>
+              <div class="card-tools">
+                <input type="text" id="case-search-tx" placeholder="Search txId..." style="width: 118px;" />
+                <select id="case-class-filter">
+                  <option value="all">All Classes</option>
+                  <option value="illicit" selected>Known Illicit Only</option>
+                  <option value="licit">Known Licit Only</option>
+                  <option value="unknown">Unknown Only</option>
+                </select>
+                <select id="case-cluster-filter">
+                  <option value="all">All Clusters</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-scroll explorer-scroll">
+              <table class="data-table clickable-rows" id="table-case-explorer">
+                <thead>
+                  <tr>
+                    <th>Tx ID</th>
+                    <th>Step</th>
+                    <th>Split</th>
+                    <th>Cluster</th>
+                    <th>Label</th>
+                    <th>In / Out Deg</th>
+                    <th>Value Proxy</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Directed Payment-Flow Subgraph -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Directed Payment-Flow Subgraph Inspector</h3>
+              <span class="tag" id="selected-tx-badge">Select a transaction</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-ego-graph" height="250"></canvas>
+            </div>
+            <div class="tx-inspector-details" id="tx-inspector-details">
+              <p class="help-text">Click a Guided Case Study button above or any row in the Explorer to inspect its 1-hop directed neighborhood and z-score profile.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: REPORT & EXPORT -->
+      <section class="step-panel" id="panel-5">
+        <div class="panel-header">
+          <div>
+            <h2>5. Assignment Report Summary &amp; Reproducible Export</h2>
+            <p class="panel-desc">Observed results formatted by Objectives 1–3 for your report's Results &amp; Discussion section, plus Print/PDF, CSV, and JSON exports.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-print-report">Print / Save PDF Report</button>
+            <button class="btn btn-secondary" id="btn-export-json">Export JSON</button>
+            <button class="btn btn-primary" id="btn-export-csv">Export Assignments CSV</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Automated Experimental Summary (Section V)</h3>
+              <span class="tag tag-info">Live Observed Metrics</span>
+            </div>
+            <div class="report-summary" id="live-report-summary">
+              <p>Run the pipeline to generate observed metrics.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Threats to Validity &amp; Methodological Safeguards (Section VI)</h3>
+              <span class="tag tag-warn">Protocol Check</span>
+            </div>
+            <ul class="safeguard-list">
+              <li><strong>No Label Leakage:</strong> Scaling (<code>μ, σ</code>), <code>log(1+x)</code> transforms, K selection (Elbow/Silhouette/DBI), and k-Means centroids are computed strictly without <code>licit</code>/<code>illicit</code> labels.</li>
+              <li><strong>Temporal Holdout Integrity:</strong> Development time steps fit the scaler and centroids; later holdout steps are assigned without refitting.</li>
+              <li><strong>Unknown Class Isolation:</strong> Unlabelled transactions remain <code>unknown</code> during evaluation and are never merged into the <code>licit</code> class.</li>
+              <li><strong>Euclidean &amp; Spherical Assumptions:</strong> Skewed fields are log-transformed and standardized; PCA is restricted to 2D visualization only.</li>
+              <li><strong>Exploratory Signal Only:</strong> Cluster membership supports analyst triage and pattern discovery, not automated legal or criminal determination.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scripts loaded in dependency order (works both via HTTP and file://) -->
+  <script src="js/math-ml.js"></script>
+  <script src="js/dataset-sim.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
